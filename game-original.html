@@ -195,6 +195,7 @@ h2 { margin-top: 24px; font-size: clamp(68px, 8vw, 100px); }
   .mobile-actions { width: 46vw; }
   .mobile-ability { min-height: 38px; padding: 4px 6px; font-size: 7px; }
   .mobile-action { height: 40px; min-width: 42px; }
+  .rasengan-mode-picker{display:none!important;}
 }
 @media (pointer: coarse), (max-width: 760px) {
   .mobile-pause { position: absolute; z-index: 8; top: 13px; right: 13px; width: 38px; height: 34px; border: 1px solid rgba(255,255,255,.25); border-radius: 5px; color: #fff; background: rgba(8,13,18,.72); font: 800 17px 'DM Mono', monospace; pointer-events: auto; }
@@ -254,6 +255,17 @@ h2 { margin-top: 24px; font-size: clamp(68px, 8vw, 100px); }
 .objective-track{height:3px;margin-top:9px;background:rgba(255,255,255,.18)}
 .objective-track i{display:block;width:34%;height:100%;background:#65dfff;box-shadow:0 0 10px #43cbff}
 .ability-dock{position:absolute;top:18%;left:10px;display:flex;flex-direction:column;gap:8px;width:265px;pointer-events:auto}
+.rasengan-mode-picker{position:absolute;z-index:30;left:50%;bottom:98px;transform:translateX(-50%);width:290px;padding:7px;background:linear-gradient(110deg,rgba(7,13,25,.92),rgba(15,23,38,.78));border:1px solid rgba(75,195,255,.42);border-radius:8px;display:none;gap:7px;flex-direction:column;pointer-events:auto;backdrop-filter:blur(8px)}
+.rasengan-mode-picker.visible{display:grid;grid-template-columns:1fr 1fr}
+.rasengan-mode-picker small{grid-column:1/-1;font:700 8px 'DM Mono',monospace;letter-spacing:1.6px;color:#8ab9d5}
+.rasengan-mode-picker button{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid rgba(255,255,255,.18);border-radius:5px;color:#eef8ff;background:rgba(8,15,28,.76);font:800 13px 'Barlow Condensed',sans-serif;cursor:pointer}
+.rasengan-mode-picker button span{font:500 8px 'DM Mono',monospace;color:#93a9bf}
+.rasengan-mode-picker button.active{border-color:#48d6ff;background:rgba(24,92,130,.35);box-shadow:0 0 12px rgba(58,192,255,.2)}
+.mobile-rasengan-modes{position:relative;z-index:30;display:none;gap:6px;width:100%;pointer-events:auto}
+.mobile-rasengan-modes.visible{display:flex}
+.mobile-rasengan-modes button{flex:1;min-height:34px;border:1px solid rgba(65,199,255,.44);border-radius:5px;color:#e8f7ff;background:rgba(7,17,28,.88);font:800 9px 'DM Mono',monospace;touch-action:manipulation}
+.mobile-rasengan-modes button.active{border-color:#51dbff;color:#7ce6ff;background:rgba(20,83,115,.75);box-shadow:0 0 12px rgba(65,199,255,.2)}
+
 .ability-chip{position:relative;display:grid;grid-template-columns:70px 1fr 24px;align-items:center;gap:10px;min-height:67px;padding:6px 10px;background:linear-gradient(100deg,rgba(7,13,25,.86),rgba(15,23,38,.68));border:1px solid rgba(173,195,220,.25);border-radius:8px;color:#fff;text-align:left;overflow:hidden;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .18s,border-color .18s,box-shadow .18s}
 .ability-chip:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(67,185,255,.08),transparent 66%);opacity:0}
 .ability-chip.active{border:1px solid rgba(88,209,255,.96);box-shadow:0 0 20px rgba(55,179,255,.34),inset 0 0 18px rgba(57,167,255,.12)}
@@ -283,7 +295,7 @@ h2 { margin-top: 24px; font-size: clamp(68px, 8vw, 100px); }
 .ultimate-item kbd{position:absolute;top:-9px;left:17px;padding:3px 8px;background:rgba(3,9,18,.9);border:1px solid rgba(220,235,255,.65);border-radius:5px;color:#fff;font:700 11px 'DM Mono',monospace}
 .ultimate-item small{font:600 8px 'DM Mono',monospace;letter-spacing:.7px;text-shadow:0 1px 5px #000}
 .hud-bottom-right{right:25px;bottom:24px;display:flex;align-items:flex-end;gap:10px}
-.action-orb{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff}
+.action-orb{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;border:0;padding:0;background:transparent;cursor:pointer;pointer-events:auto}
 .action-orb span{display:grid;place-items:center;width:76px;height:76px;border:2px solid rgba(237,245,255,.75);border-radius:50%;background:radial-gradient(circle,rgba(58,116,169,.25),rgba(5,13,24,.35));box-shadow:0 0 15px rgba(94,187,255,.2);font-size:35px}
 .action-orb small{font:500 8px 'DM Mono',monospace;letter-spacing:1px}
 .dash-orb span{width:52px;height:52px;font-size:27px}
@@ -353,11 +365,20 @@ h2 { margin-top: 24px; font-size: clamp(68px, 8vw, 100px); }
         <button class="ability-chip" data-ability="2"><canvas class="ability-art" data-power-icon="2" width="128" height="128"></canvas><span class="ability-key">R</span><span class="ability-copy"><strong>INFINITY</strong><small>GOJO</small></span><kbd>R</kbd></button>
         <button class="ability-chip" data-ability="3"><canvas class="ability-art" data-power-icon="3" width="128" height="128"></canvas><span class="ability-key">F</span><span class="ability-copy"><strong>HOLLOW RED</strong><small>GOJO</small></span><kbd>F</kbd></button>
       </div>
+      <div id="rasengan-mode-desktop" class="rasengan-mode-picker" aria-label="Rasengan mode">
+        <small>RASENGAN STYLE</small>
+        <button data-rasengan-mode="throw" class="active" aria-pressed="true">THROW <span>V · RASENSHURIKEN</span></button>
+        <button data-rasengan-mode="dash" aria-pressed="false">DASH <span>B · CHARGE IMPACT</span></button>
+      </div>
       <button id="mobile-pause" class="mobile-pause" aria-label="Pause game">Ⅱ</button>
       <div id="mobile-controls" class="mobile-controls" aria-label="Mobile controls">
         <div id="look-zone" class="look-zone" aria-hidden="true"></div>
         <div id="move-stick" class="move-stick"><div class="stick-ring"><div id="stick-knob" class="stick-knob"></div></div><small>MOVE</small></div>
         <div class="mobile-actions">
+          <div id="rasengan-mode-mobile" class="mobile-rasengan-modes" aria-label="Rasengan mode">
+            <button data-rasengan-mode="throw" class="active" aria-pressed="true">THROW</button>
+            <button data-rasengan-mode="dash" aria-pressed="false">DASH</button>
+          </div>
           <div class="mobile-ability-grid">
             <button class="mobile-ability" data-ability="0"><b>Q</b><span>RASENGAN</span></button>
             <button class="mobile-ability" data-ability="1"><b>E</b><span>VOID</span></button>
@@ -376,7 +397,7 @@ h2 { margin-top: 24px; font-size: clamp(68px, 8vw, 100px); }
         <div class="control-line"><kbd>SPACE</kbd><span>JUMP</span></div>
         <div class="control-line"><kbd>SHIFT</kbd><span>SPRINT / DASH</span></div>
         <div class="control-line"><kbd>MOUSE</kbd><span>LOOK / AIM</span></div>
-        <div class="control-line"><kbd>CLICK</kbd><span>CAST ABILITY</span></div>
+        <div class="control-line"><kbd>C / CLICK</kbd><span>CAST ABILITY</span></div>
       </div>
       <div class="hud-bottom-center ultimate-dock">
         <div class="ultimate-item active"><canvas data-power-icon="0" width="128" height="128"></canvas><kbd>Q</kbd><small>RASENGAN</small></div>
@@ -385,7 +406,7 @@ h2 { margin-top: 24px; font-size: clamp(68px, 8vw, 100px); }
         <div class="ultimate-item"><canvas data-power-icon="3" width="128" height="128"></canvas><kbd>F</kbd><small>HOLLOW RED</small></div>
       </div>
       <div class="hud-bottom-right">
-        <div class="action-orb attack-orb"><span>✦</span><small>CAST / ATTACK</small></div>
+        <button id="desktop-cast" type="button" class="action-orb attack-orb"><span>✦</span><small>C · CAST / ATTACK</small></button>
         <div class="action-orb dash-orb"><span>➤</span><small>DASH</small></div>
         <div class="destroyed-count"><span id="destroyed-count">0000</span><small>VOXELS SHATTERED</small></div>
         <span id="weapon-label" class="hidden">SORCERER ARTS</span><span id="weapon-mode" class="hidden">ABILITY MODE</span>
@@ -396,7 +417,7 @@ h2 { margin-top: 24px; font-size: clamp(68px, 8vw, 100px); }
     <section id="start-screen" class="screen visible">
       <div class="screen-noise"></div>
       <div class="start-content">
-        <div class="eyebrow"><span></span> AWAKENED DISTRICT / BUILD 0.8.0</div>
+        <div class="eyebrow"><span></span> AWAKENED DISTRICT / BUILD 0.8.1</div>
         <h1>BREAK<br/><em>EVERYTHING.</em></h1>
         <p class="intro">A third-person destruction sandbox.<br/>Four anime-inspired powers. One world built to break.</p>
         <button id="start-button" class="primary-button">ENTER AWAKENED DISTRICT <span>↗</span></button>
@@ -602,6 +623,7 @@ let touchInputEnabled = false;
 let fireHeld = false;
 let barrierTimer = 0;
 let activeAbility = 0;
+let rasenganMode = 'throw';
 let abilityCooldownUntil = [0, 0, 0, 0];
 let moveInput = new THREE.Vector2();
 let movePointerId = null;
@@ -656,14 +678,26 @@ function updateAbilityHud() {
     button.setAttribute('aria-pressed', String(index === activeAbility));
   });
   document.querySelectorAll('.ultimate-item').forEach((item,index)=>item.classList.toggle('active',index===activeAbility));
+  document.querySelectorAll('.rasengan-mode-picker,.mobile-rasengan-modes').forEach(panel=>panel.classList.toggle('visible',activeAbility===0));
+  document.querySelectorAll('[data-rasengan-mode]').forEach(button=>{
+    const active=button.dataset.rasenganMode===rasenganMode;
+    button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
+  });
 }
 function selectAbility(index, announce = true) {
   activeAbility = (index + abilities.length) % abilities.length;
   updateAbilityHud();
   if (announce) showToast(`${abilities[activeAbility].name} SELECTED`);
 }
+function setRasenganMode(mode,announce=true){
+  if(mode!=='throw'&&mode!=='dash')return;
+  rasenganMode=mode;updateAbilityHud();
+  if(announce)showToast(mode==='throw'?'THROW MODE / RASENSHURIKEN':'DASH MODE / CHARGE IMPACT');
+}
 function controlsActive() {
-  return playing && (pointerLocked || touchInputEnabled);
+  // Pointer-lock is optional: keyboard controls and abilities remain usable
+  // in browsers/embedded contexts that refuse pointer-lock permission.
+  return playing;
 }
 function setAimOffset(value) {
   aimOffsetPx = Number(value) || 0;
@@ -1834,48 +1868,145 @@ function castAbility(index = activeAbility) {
 }
 
 let handOrb=null;
+function disposeHandOrb(state){
+  if(!state)return;
+  scene.remove(state.orb);
+  state.orb.traverse(object=>{
+    if(!object.isMesh&&!object.isLineSegments)return;
+    object.geometry?.dispose();
+    const list=Array.isArray(object.material)?object.material:[object.material];
+    list.forEach(material=>material?.dispose());
+  });
+  if(handOrb===state)handOrb=null;
+}
+function finishHandOrbImpact(state,point,label){
+  const ability=abilities[0],radius=state.mode==='dash'?4.8:4.35;
+  const force=state.mode==='dash'?ability.force*1.35:ability.force*1.18;
+  let removed=0;
+  if(state.hitBody&&state.hitBody.voxels.size){
+    removed+=state.hitBody.damage(point,radius,force,Math.min(ability.maxCells,state.mode==='dash'?280:240));
+  }
+  for(const body of bodies){
+    if(body===state.hitBody||body===terrain||!body.voxels.size)continue;
+    if(body.group.position.distanceTo(point)<2.8)removed+=body.damage(point,radius*.55,force*.5,36);
+  }
+  if(terrain&&terrain.group.position.distanceTo(point)<8)removed+=terrain.damage(point,radius*.7,force*.6,72);
+  createAbilityBurst(point,0);triggerAbilityImpact(0);cameraShakeTime=.34;cameraShakePower=.42;
+  rebuildDestructibleMeshes();destroyedCountEl.textContent=String(destroyedTotal).padStart(4,'0');
+  showToast(label+' / '+removed+' VOXELS SHATTERED');
+  state.phase='done';disposeHandOrb(state);
+}
 function launchHandOrb(ability){
   if(handOrb)return;
   const aim=getAimTarget();
-  const direction=aim.point.clone().sub(armPivots[1].getWorldPosition(new THREE.Vector3())).normalize();
+  armPivots[1].updateWorldMatrix(true,false);
+  const launch=armPivots[1].localToWorld(new THREE.Vector3(0,-.76,-.10));
+  const direction=aim.point.clone().sub(launch).normalize();
   const orb=new THREE.Group();
-  addAbilityMesh(orb,new THREE.SphereGeometry(.27,24,16),0x6adfff,.93);
-  const shell=addAbilityMesh(orb,new THREE.SphereGeometry(.34,20,14),0x149cff,.23,true);
+  addAbilityMesh(orb,new THREE.SphereGeometry(.30,28,20),0x6adfff,.96);
+  addAbilityMesh(orb,new THREE.SphereGeometry(.39,24,18),0x149cff,.22,true);
   const rings=[];
   for(let i=0;i<5;i++){
-    const ring=addAbilityMesh(orb,new THREE.TorusGeometry(.35+i*.035,.018,6,40),i%2?0xffffff:0x36baff,.88);
+    const ring=addAbilityMesh(orb,new THREE.TorusGeometry(.38+i*.045,.018,7,48),i%2?0xffffff:0x36baff,.88);
     ring.rotation.set(i*.65,i*.9,i*.35);rings.push(ring);
   }
-  const glow=new THREE.PointLight(0x39bfff,2,7);orb.add(glow);
-  const state={orb,direction,age:0,phase:'charge',position:new THREE.Vector3(),radius:.22};handOrb=state;
-  addAbilityGroupEffect(orb,4.2,(dt)=>{
-    state.age+=dt;
-    if(state.phase==='charge'){
-      const p=Math.min(1,state.age/.72);state.radius=.18+p*.72;
-      armPivots[1].rotation.x=1.05+p*.45;armPivots[1].rotation.z=.38+p*.18;
-      armPivots[1].updateWorldMatrix(true,false);
-      orb.position.copy(armPivots[1].localToWorld(new THREE.Vector3(0,-.76,-.10)));
-      orb.scale.setScalar(state.radius/.35);
-      if(p>=1){state.phase='flight';state.age=0;state.position.copy(orb.position);showToast('RASENGAN RELEASE');}
-    }else if(state.phase==='flight'){
-      const previous=state.position.clone();const next=previous.clone().addScaledVector(state.direction,24*dt);
-      const ray=new THREE.Raycaster(previous,state.direction,.05,previous.distanceTo(next)+state.radius*.55);
-      const hit=ray.intersectObjects(destructibleMeshes,false)[0];
-      state.position.copy(hit?hit.point:next);orb.position.copy(state.position);
-      if(hit||state.age>2.6){
-        let removed=0;for(const body of bodies)removed+=body.damage(state.position,3.8,ability.force,Math.min(ability.maxCells,160));
-        createAbilityBurst(state.position,0);triggerAbilityImpact(0);rebuildDestructibleMeshes();
-        destroyedCountEl.textContent=String(destroyedTotal).padStart(4,'0');
-        showToast('RASENGAN / '+removed+' VOXELS SHATTERED');
-        state.phase='done';handOrb=null;const fx=abilityEffects.find(e=>e.group===orb);if(fx)fx.startedAt=-1e9;
+  const blades=[];
+  if(rasenganMode==='throw'){
+    const shape=new THREE.Shape();shape.moveTo(0,.24);
+    shape.quadraticCurveTo(-.12,.55,-.56,.86);shape.quadraticCurveTo(-.86,1.12,-.82,1.42);
+    shape.quadraticCurveTo(-.18,1.34,0,1.03);shape.quadraticCurveTo(.18,1.34,.82,1.42);
+    shape.quadraticCurveTo(.86,1.12,.56,.86);shape.quadraticCurveTo(.12,.55,0,.24);shape.closePath();
+    const geo=new THREE.ExtrudeGeometry(shape,{depth:.075,bevelEnabled:true,bevelThickness:.025,bevelSize:.02,bevelSegments:2});geo.translate(0,0,-.0375);
+    for(let i=0;i<4;i++){
+      const wing=new THREE.Group();wing.rotation.z=i*Math.PI/2;
+      const mesh=addAbilityMesh(wing,geo,0x52d6ff,.82);mesh.material.side=THREE.DoubleSide;mesh.material.blending=THREE.AdditiveBlending;
+      wing.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0xd9fbff,transparent:true,opacity:.9})));
+      orb.add(wing);blades.push(wing);
+    }
+  }
+  const glow=new THREE.PointLight(0x39bfff,2.4,8);orb.add(glow);scene.add(orb);
+  handOrb={orb,direction,age:0,phase:'charge',position:launch.clone(),mode:rasenganMode,rings,blades,glow,
+    dashStart:player.position.clone(),dashDirection:new THREE.Vector3(),dashDistance:0,dashDuration:.5,dashImpact:null,hitBody:null,lastDistance:0};
+  showToast(rasenganMode==='throw'?'RASENSHURIKEN / FORMING':'RASENGAN / CHARGING');
+}
+function updateHandOrb(dt){
+  const state=handOrb;if(!state)return;
+  state.age+=dt;
+  if(state.phase==='charge'){
+    const chargeTime=state.mode==='throw'?.92:.72,p=Math.min(1,state.age/chargeTime);
+    armPivots[1].rotation.x=1.05+p*.48;armPivots[1].rotation.z=.38+p*.18;armPivots[1].updateWorldMatrix(true,false);
+    state.orb.position.copy(armPivots[1].localToWorld(new THREE.Vector3(0,-.76,-.10)));
+    state.orb.scale.setScalar(.24+p*.76);state.orb.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),state.direction);
+    if(state.mode==='throw')state.blades.forEach((wing,i)=>wing.rotation.z=i*Math.PI/2+state.age*1.7);
+    if(p>=1){
+      state.age=0;
+      if(state.mode==='throw'){state.phase='flight';state.position=state.orb.position.clone();showToast('RASENSHURIKEN RELEASE');}
+      else{
+        state.phase='dash';state.dashStart.copy(player.position);
+        const preferred=new THREE.Vector3(state.direction.x,0,state.direction.z).normalize();
+        if(preferred.lengthSq()<.001)preferred.set(Math.sin(yaw),0,-Math.cos(yaw));
+        // Find the closest destructible body in a forward cone, not only an exact centre-ray hit.
+        let bestBody=null,bestDistance=Infinity,bestVector=null;
+        for(const candidate of bodies){
+          if(candidate===terrain||!candidate.voxels.size)continue;
+          const to=candidate.group.position.clone().sub(player.position);to.y=0;
+          const along=to.dot(preferred),lateral=Math.abs(preferred.x*to.z-preferred.z*to.x);
+          const cone=candidate.name.startsWith('building')?18:10;
+          if(along<1.2||along>55||lateral>cone)continue;
+          const score=to.length()+lateral*.45;
+          if(score<bestDistance){bestDistance=score;bestBody=candidate;bestVector=to;}
+        }
+        const scan=player.position.clone().add(new THREE.Vector3(0,1.35,0));
+        if(bestBody&&bestVector){
+          const targetDistance=bestVector.length();
+          state.dashDirection=bestVector.clone().normalize();
+          const candidateHit=new THREE.Raycaster(scan,state.dashDirection,0,bestDistance+18).intersectObjects(destructibleMeshes,false)[0]||null;
+          const hitBody=candidateHit?bodies.find(body=>body.group===candidateHit.object.parent)||null:null;
+          state.hitBody=hitBody||bestBody;
+          state.dashDistance=Math.min(42,candidateHit?Math.max(.45,candidateHit.distance-1.6):Math.max(.45,targetDistance-3));
+          state.dashImpact=candidateHit?candidateHit.point.clone():bestBody.group.position.clone();
+        }else{
+          state.dashDirection.copy(preferred);
+          const hit=new THREE.Raycaster(scan,state.dashDirection,0,48).intersectObjects(destructibleMeshes,false)[0]||null;
+          state.hitBody=hit?bodies.find(body=>body.group===hit.object.parent)||null:null;
+          state.dashDistance=Math.min(28,hit?Math.max(.45,hit.distance-1.6):10);
+          state.dashImpact=hit?hit.point.clone():scan.clone().addScaledVector(state.dashDirection,state.dashDistance+1.1);
+        }
+        state.dashDuration=Math.max(.18,state.dashDistance/30);state.lastDistance=0;dodgeAnimationTimer=state.dashDuration+.25;
+        player.rotation.y=Math.atan2(state.dashDirection.x,state.dashDirection.z)+Math.PI;
+        showToast(hit?'RASENGAN DASH / TARGET LOCKED':'RASENGAN DASH / CHARGING FORWARD');
       }
     }
-    rings.forEach((ring,i)=>{ring.rotation.x+=dt*(8+i);ring.rotation.y+=dt*(11-i);});
-    shell.rotation.z+=dt*13;glow.intensity=2+Math.sin(state.age*18);
-  },()=>{if(handOrb===state)handOrb=null;},false);
-  showToast('RASENGAN / FORMING');
+  }else if(state.phase==='flight'){
+    const previous=state.position.clone(),next=previous.clone().addScaledVector(state.direction,29*dt),travel=previous.distanceTo(next);
+    const hit=new THREE.Raycaster(previous,state.direction,.02,travel+1.05).intersectObjects(destructibleMeshes,false)[0]||null;
+    state.position.copy(hit?hit.point:next);state.orb.position.copy(state.position);state.orb.rotation.z+=dt*18;state.orb.rotation.x+=dt*3.2;
+    if(hit){state.hitBody=bodies.find(body=>body.group===hit.object.parent)||null;finishHandOrbImpact(state,hit.point.clone(),'RASENSHURIKEN IMPACT');}
+    else if(state.age>3.25)finishHandOrbImpact(state,state.position.clone(),'RASENSHURIKEN IMPACT');
+  }
+  else if(state.phase==='dash'){
+    const progress=Math.min(1,state.age/state.dashDuration),targetDistance=state.dashDistance*progress;
+    let blocked=false;
+    for(let d=state.lastDistance+.35;d<=targetDistance+.001;d+=.35){
+      const sample=state.dashStart.clone().addScaledVector(state.dashDirection,Math.min(d,state.dashDistance));
+      if(playerBlocked(sample.x,sample.z,player.position.y)){blocked=true;break;}
+    }
+    if(blocked)state.age=state.dashDuration;
+    else{player.position.copy(state.dashStart).addScaledVector(state.dashDirection,targetDistance);state.lastDistance=targetDistance;}
+    armPivots[1].updateWorldMatrix(true,false);
+    state.orb.position.copy(armPivots[1].localToWorld(new THREE.Vector3(0,-.76,-.10)));
+    state.orb.scale.setScalar(1.05);state.orb.rotation.z+=dt*20;
+    if(progress>=1||state.age>=state.dashDuration){
+      const impact=state.dashImpact||player.position.clone().addScaledVector(state.dashDirection,1.2);
+      finishHandOrbImpact(state,impact,'RASENGAN DASH IMPACT');
+    }
+  }
+  state.rings.forEach((ring,i)=>{ring.rotation.x+=dt*(8+i);ring.rotation.y+=dt*(11-i);});
+  state.glow.intensity=2.2+Math.sin(state.age*18);
 }
+
 function updateAbilityEffects(dt) {
+  updateHandOrb(dt);
   for(let i=abilityEffects.length-1;i>=0;i--){
     const effect=abilityEffects[i];
     if(typeof effect.startedAt==='number') effect.life=effect.maxLife-(performance.now()/1000-effect.startedAt);
@@ -1922,6 +2053,7 @@ function pauseGame() {
 }
 
 function resetWorld() {
+  if(handOrb)disposeHandOrb(handOrb);
   for (const body of [...bodies]) scene.remove(body.group);
   bodies.splice(0, bodies.length);
   for (const item of debris) scene.remove(item.mesh);
@@ -1989,10 +2121,11 @@ canvas.addEventListener('wheel', (event) => {
   updateCamera();
 }, { passive: false });
 document.addEventListener('mousedown', (event) => {
-  // Touch devices use the dedicated FIRE and CAST controls. Ignore compatibility
-  // mouse events synthesized after a tap, otherwise CAST also fires the laser.
+  // UI clicks must select modes / abilities, never trigger a world attack.
   if (isTouchDevice) return;
-  if (event.button === 0) shoot();
+  const target=event.target;
+  if(target instanceof Element && target.closest('button,a,input,select,textarea,[data-rasengan-mode],.mobile-controls,.ability-dock,.ultimate-dock,.hud-settings,.hud-objective,.hero-panel'))return;
+  if (event.button === 0 && (target===canvas || pointerLocked)) shoot();
   if (event.button === 2 && pointerLocked) { event.preventDefault(); castAbility(); }
 });
 document.addEventListener('keydown', (event) => {
@@ -2003,6 +2136,9 @@ document.addEventListener('keydown', (event) => {
   if (event.code === 'KeyE' || event.code === 'Digit2') selectAbility(1);
   if (event.code === 'KeyR' || event.code === 'Digit3') selectAbility(2);
   if (event.code === 'KeyF' || event.code === 'Digit4') selectAbility(3);
+  if (event.code === 'KeyV') setRasenganMode('throw');
+  if (event.code === 'KeyB') setRasenganMode('dash');
+  if (event.code === 'KeyC' && controlsActive()) { event.preventDefault(); castAbility(); }
   if (event.code === 'Escape' && isTouchDevice && playing) pauseGame();
 });
 document.addEventListener('keyup', (event) => keys.delete(event.code));
@@ -2192,10 +2328,13 @@ document.querySelector('#reset-button').addEventListener('click', () => {
 document.querySelectorAll('.ability-chip').forEach((button) => {
   button.addEventListener('click', () => selectAbility(Number(button.dataset.ability)));
 });
+// Both HUD layouts select the same Rasengan mode.
+document.querySelectorAll('[data-rasengan-mode]').forEach(button=>button.addEventListener('click',()=>setRasenganMode(button.dataset.rasenganMode)));
 // Mobile ability buttons select a power; the CAST button activates the selected one.
 document.querySelectorAll('.mobile-ability').forEach((button) => {
   button.addEventListener('click', () => selectAbility(Number(button.dataset.ability)));
 });
+document.querySelector('#desktop-cast')?.addEventListener('click',()=>castAbility());
 mobileCast?.addEventListener('pointerdown', (event) => { event.preventDefault(); castAbility(); });
 mobilePause?.addEventListener('pointerdown', (event) => { event.preventDefault(); pauseGame(); });
 document.querySelector('#hud-settings')?.addEventListener('click', pauseGame);
