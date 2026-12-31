@@ -396,7 +396,7 @@ h2 { margin-top: 24px; font-size: clamp(68px, 8vw, 100px); }
     <section id="start-screen" class="screen visible">
       <div class="screen-noise"></div>
       <div class="start-content">
-        <div class="eyebrow"><span></span> AWAKENED DISTRICT / BUILD 0.7.0</div>
+        <div class="eyebrow"><span></span> AWAKENED DISTRICT / BUILD 0.8.0</div>
         <h1>BREAK<br/><em>EVERYTHING.</em></h1>
         <p class="intro">A third-person destruction sandbox.<br/>Four anime-inspired powers. One world built to break.</p>
         <button id="start-button" class="primary-button">ENTER AWAKENED DISTRICT <span>↗</span></button>
@@ -921,7 +921,7 @@ function makeGround() {
   // Two-metre ground voxels preserve the 100 x 100 m arena while reducing
   // the terrain instance count by 75% for lower-end GPUs and mobile devices.
   const blocks=[];
-  for(let x=-25;x<=25;x++)for(let z=-25;z<=25;z++){
+  for(let x=-50;x<=50;x++)for(let z=-50;z<=50;z++){
     const kind=(Math.abs(x)%7===0&&Math.abs(z)%5===0)?'rock':'earth';
     addVoxel(blocks,x,0,z,kind);
     addVoxel(blocks,x,-1,z,'earth');
@@ -936,6 +936,9 @@ function populateCity(){
     [-40,40,3],[-14,40,0],[14,40,1],[40,40,3]
   ];
   for(const [x,z,style] of layout)makeBuilding([x,z],style);
+  for(const [x,z] of [[-78,-78],[-26,-78],[26,-78],[78,-78],[-78,78],[-26,78],[26,78],[78,78],[-78,-26],[-78,26],[78,-26],[78,26]]){
+    makeBuilding([x,z],(Math.abs(x+z)/26|0)%4);makeTree(x+9,z+8,1.05);
+  }
   for(const [x,z,r] of [
     [-27,-36,0],[27,-36,0],[-27,36,0],[27,36,0],
     [-36,-27,Math.PI/2],[36,-27,Math.PI/2],[-36,27,Math.PI/2],[36,27,Math.PI/2]
@@ -1224,6 +1227,18 @@ for(let i=0;i<3;i++){
 const headGroup=new THREE.Group();headGroup.position.y=1.94;characterRoot.add(headGroup);
 const neck=new THREE.Mesh(new THREE.CylinderGeometry(.10,.12,.19,10),materials.skin);neck.position.y=-.12;headGroup.add(neck);
 const face=new THREE.Mesh(new THREE.SphereGeometry(.235,20,16),materials.skin);face.scale.set(.9,1.08,.86);headGroup.add(face);
+// Sculpted facial volumes and fine silver hair locks for a more natural silhouette.
+const jaw=new THREE.Mesh(new THREE.CapsuleGeometry(.145,.16,8,16),materials.skin);
+jaw.position.set(0,-.12,-.055);jaw.scale.set(1,.75,.9);headGroup.add(jaw);
+for(const side of [-1,1]){
+  const cheek=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),materials.skin);
+  cheek.position.set(side*.13,-.055,-.15);cheek.scale.set(.8,.65,.6);headGroup.add(cheek);
+  for(let i=0;i<5;i++){
+    const lock=new THREE.Mesh(new THREE.ConeGeometry(.035,.22+i*.035,7),i%2?materials.hair:materials.hairShade);
+    lock.position.set(side*(.15+i*.035),.22+i*.025,-.03+i*.025);
+    lock.rotation.z=-side*(.35+i*.09);lock.rotation.x=.25;headGroup.add(lock);
+  }
+}
 const blindfold=new THREE.Mesh(new THREE.BoxGeometry(.43,.105,.39),materials.blindfold);blindfold.position.set(0,.035,-.185);headGroup.add(blindfold);
 const blindfoldGlow=new THREE.Mesh(new THREE.BoxGeometry(.44,.018,.02),new THREE.MeshBasicMaterial({color:0x8e66c4}));blindfoldGlow.position.set(0,.086,-.388);headGroup.add(blindfoldGlow);
 const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.255,18,14),materials.hair);hairCap.scale.set(1.05,.72,.95);hairCap.position.y=.16;headGroup.add(hairCap);
@@ -1495,6 +1510,24 @@ function groundHeightAt(x, z) {
   return highest === -Infinity ? -5 : highest;
 }
 
+function playerBlocked(x,z,feet){
+  const radius=.42;
+  for(const body of bodies){
+    if(body.terrain||body.voxels.size===0)continue;
+    if(Math.abs(x-body.group.position.x)>22||Math.abs(z-body.group.position.z)>22)continue;
+    body.group.updateMatrixWorld(true);
+    const local=body.group.worldToLocal(new THREE.Vector3(x,feet+.95,z));
+    const step=body.step,half=step*.49;
+    const gx=Math.round(local.x/step),gy=Math.round(local.y/step),gz=Math.round(local.z/step);
+    for(let ix=gx-2;ix<=gx+2;ix++)for(let iz=gz-2;iz<=gz+2;iz++)for(let iy=gy-3;iy<=gy+3;iy++){
+      if(!body.voxels.has(cellKey(ix,iy,iz)))continue;
+      const cx=ix*step,cy=iy*step,cz=iz*step;
+      if(local.y+.95<=cy-half||local.y-.95>=cy+half)continue;
+      const nx=Math.max(cx-half,Math.min(local.x,cx+half)),nz=Math.max(cz-half,Math.min(local.z,cz+half));
+      if((local.x-nx)**2+(local.z-nz)**2<radius*radius)return true;
+    }
+  }return false;
+}
 function orbitCameraBy(dx, dy, sensitivityX = 0.0031, sensitivityY = 0.0027) {
   yaw += dx * sensitivityX;
   pitch = THREE.MathUtils.clamp(pitch + dy * sensitivityY, -0.2, 1.48);
@@ -1739,6 +1772,7 @@ function castAbility(index = activeAbility) {
     return;
   }
 
+  if(index===0){launchHandOrb(ability);return;}
   const {point,body}=getAimTarget();
   const target=point.clone();
   const launch=armPivots[1].localToWorld(new THREE.Vector3(0,-.67,-.045));
@@ -1799,6 +1833,48 @@ function castAbility(index = activeAbility) {
   updateAbilityHud();
 }
 
+let handOrb=null;
+function launchHandOrb(ability){
+  if(handOrb)return;
+  const aim=getAimTarget();
+  const direction=aim.point.clone().sub(armPivots[1].getWorldPosition(new THREE.Vector3())).normalize();
+  const orb=new THREE.Group();
+  addAbilityMesh(orb,new THREE.SphereGeometry(.27,24,16),0x6adfff,.93);
+  const shell=addAbilityMesh(orb,new THREE.SphereGeometry(.34,20,14),0x149cff,.23,true);
+  const rings=[];
+  for(let i=0;i<5;i++){
+    const ring=addAbilityMesh(orb,new THREE.TorusGeometry(.35+i*.035,.018,6,40),i%2?0xffffff:0x36baff,.88);
+    ring.rotation.set(i*.65,i*.9,i*.35);rings.push(ring);
+  }
+  const glow=new THREE.PointLight(0x39bfff,2,7);orb.add(glow);
+  const state={orb,direction,age:0,phase:'charge',position:new THREE.Vector3(),radius:.22};handOrb=state;
+  addAbilityGroupEffect(orb,4.2,(dt)=>{
+    state.age+=dt;
+    if(state.phase==='charge'){
+      const p=Math.min(1,state.age/.72);state.radius=.18+p*.72;
+      armPivots[1].rotation.x=1.05+p*.45;armPivots[1].rotation.z=.38+p*.18;
+      armPivots[1].updateWorldMatrix(true,false);
+      orb.position.copy(armPivots[1].localToWorld(new THREE.Vector3(0,-.76,-.10)));
+      orb.scale.setScalar(state.radius/.35);
+      if(p>=1){state.phase='flight';state.age=0;state.position.copy(orb.position);showToast('RASENGAN RELEASE');}
+    }else if(state.phase==='flight'){
+      const previous=state.position.clone();const next=previous.clone().addScaledVector(state.direction,24*dt);
+      const ray=new THREE.Raycaster(previous,state.direction,.05,previous.distanceTo(next)+state.radius*.55);
+      const hit=ray.intersectObjects(destructibleMeshes,false)[0];
+      state.position.copy(hit?hit.point:next);orb.position.copy(state.position);
+      if(hit||state.age>2.6){
+        let removed=0;for(const body of bodies)removed+=body.damage(state.position,3.8,ability.force,Math.min(ability.maxCells,160));
+        createAbilityBurst(state.position,0);triggerAbilityImpact(0);rebuildDestructibleMeshes();
+        destroyedCountEl.textContent=String(destroyedTotal).padStart(4,'0');
+        showToast('RASENGAN / '+removed+' VOXELS SHATTERED');
+        state.phase='done';handOrb=null;const fx=abilityEffects.find(e=>e.group===orb);if(fx)fx.startedAt=-1e9;
+      }
+    }
+    rings.forEach((ring,i)=>{ring.rotation.x+=dt*(8+i);ring.rotation.y+=dt*(11-i);});
+    shell.rotation.z+=dt*13;glow.intensity=2+Math.sin(state.age*18);
+  },()=>{if(handOrb===state)handOrb=null;},false);
+  showToast('RASENGAN / FORMING');
+}
 function updateAbilityEffects(dt) {
   for(let i=abilityEffects.length-1;i>=0;i--){
     const effect=abilityEffects[i];
@@ -1949,10 +2025,11 @@ function updatePlayer(dt, elapsed) {
   if (moving) move.normalize();
   const sprinting = keys.has('ShiftLeft') || keys.has('ShiftRight');
   const speed = playerState.speed * (sprinting ? playerState.sprint : 1);
-  player.position.x += move.x * speed * dt;
-  player.position.z += move.z * speed * dt;
-  player.position.x = THREE.MathUtils.clamp(player.position.x, -48.5, 48.5);
-  player.position.z = THREE.MathUtils.clamp(player.position.z, -48.5, 48.5);
+  const dx=move.x*speed*dt,dz=move.z*speed*dt;
+  if(!playerBlocked(player.position.x+dx,player.position.z,player.position.y))player.position.x+=dx;
+  if(!playerBlocked(player.position.x,player.position.z+dz,player.position.y))player.position.z+=dz;
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-98,98);
+  player.position.z=THREE.MathUtils.clamp(player.position.z,-98,98);
   playerState.velocityY -= 18 * dt;
   player.position.y += playerState.velocityY * dt;
   const floor = groundHeightAt(player.position.x, player.position.z);
