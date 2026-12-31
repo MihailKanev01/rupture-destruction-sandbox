@@ -396,10 +396,10 @@ h2 { margin-top: 24px; font-size: clamp(68px, 8vw, 100px); }
     <section id="start-screen" class="screen visible">
       <div class="screen-noise"></div>
       <div class="start-content">
-        <div class="eyebrow"><span></span> ANIME DESTRUCTION ARENA / BUILD 0.6.0</div>
+        <div class="eyebrow"><span></span> AWAKENED DISTRICT / BUILD 0.6.1</div>
         <h1>BREAK<br/><em>EVERYTHING.</em></h1>
         <p class="intro">A third-person destruction sandbox.<br/>Four anime-inspired powers. One world built to break.</p>
-        <button id="start-button" class="primary-button">ENTER THE PLAYGROUND <span>↗</span></button>
+        <button id="start-button" class="primary-button">ENTER AWAKENED DISTRICT <span>↗</span></button>
         <div class="start-foot"><span>THIRD-PERSON VIEW</span><span>VOXEL DESTRUCTION</span><span>PC + MOBILE TOUCH CONTROLS</span></div>
       </div>
       <div class="start-side-note">RUPTURE <span>///</span> 001</div>
@@ -414,11 +414,11 @@ h2 { margin-top: 24px; font-size: clamp(68px, 8vw, 100px); }
         <button id="reset-button" class="secondary-button">RESET THE WORLD</button>
         <label class="aim-setting" for="reticle-offset">AIM MARKER OFFSET <span id="reticle-offset-value">+34 PX</span></label>
         <input id="reticle-offset" class="aim-slider" type="range" min="-120" max="120" step="2" value="34" />
-        <div class="pause-help">MOUSE 360° ORBIT · RIGHT-DRAG FALLBACK · WHEEL ZOOM · ABILITIES <b>Z X C V</b> / CAST <b>E</b></div>
+        <div class="pause-help">MOUSE 360° ORBIT · RIGHT-DRAG FALLBACK · WHEEL ZOOM · ABILITIES <b>Q E R F</b> / LEFT CLICK CAST</div>
       </div>
     </section>
 
-    <div id="loading-screen" class="loading-screen"><div class="loader-mark">R</div><div>BUILDING THE PLAYGROUND</div><div class="loading-track"><span></span></div></div>
+    <div id="loading-screen" class="loading-screen"><div class="loader-mark">R</div><div>ENTERING AWAKENED DISTRICT</div><div class="loading-track"><span></span></div></div>
   </div>
   <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
@@ -553,7 +553,10 @@ let lastOrbitPoint = null;
 let aimOffsetPx = 34;
 let yaw = 0;
 let pitch = 0.12;
-let cameraDistance = 7.8;
+let cameraDistance = 6.8;
+const cameraCollisionRay = new THREE.Raycaster();
+const cameraFollow = new THREE.Vector3();
+const cameraAim = new THREE.Vector3();
 let shootFlash = 0;
 let cameraShakeTime = 0;
 let cameraShakePower = 0;
@@ -562,10 +565,10 @@ const raycaster = new THREE.Raycaster();
 const aimNdc = () => new THREE.Vector2((aimOffsetPx * 2) / Math.max(1, window.innerWidth), 0);
 const keys = new Set();
 const abilities = [
-  { name: 'RASENGAN', short: 'RASENGAN', color: 0x47d7ff, cooldown: 3.2, radius: 3.05, force: 29, maxCells: isTouchDevice ? 190 : 260, mode: 'SPINNING IMPACT' },
-  { name: 'VOID PULL', short: 'VOID', color: 0x9d73ff, cooldown: 6.5, radius: 4.25, force: 24, maxCells: isTouchDevice ? 250 : 390, mode: 'GRAVITY WELL' },
+  { name: 'RASENGAN', short: 'RASENGAN', color: 0x47d7ff, cooldown: 3.2, radius: 3.35, force: 31, maxCells: isTouchDevice ? 220 : 320, mode: 'SPINNING IMPACT' },
+  { name: 'VOID PULL', short: 'VOID', color: 0x9d73ff, cooldown: 6.5, radius: 4.8, force: 27, maxCells: isTouchDevice ? 280 : 440, mode: 'GRAVITY WELL' },
   { name: 'INFINITY GUARD', short: 'INFINITY', color: 0x8be7ff, cooldown: 9, radius: 0, force: 0, maxCells: 0, mode: 'TEMPORARY BARRIER' },
-  { name: 'HOLLOW RED', short: 'HOLLOW RED', color: 0xff5478, cooldown: 7.5, radius: 5.3, force: 43, maxCells: isTouchDevice ? 300 : 500, mode: 'OVERDRIVE' },
+  { name: 'HOLLOW RED', short: 'HOLLOW RED', color: 0xff5478, cooldown: 7.5, radius: 7.4, force: 52, maxCells: isTouchDevice ? 520 : 760, mode: 'OVERDRIVE' },
 ];
 const weapons = [
   { name: 'PULSE CANNON', mode: '01 / PRECISION', radius: 0.88, force: 8.5, cooldown: 0.18, color: 0xd7ff3f, maxCells: 34 },
@@ -782,7 +785,7 @@ function makeBuilding(origin, variant = 0) {
   const blocks = [];
   const w = variant === 1 ? 11 : 13;
   const d = variant === 1 ? 10 : 11;
-  const h = variant === 1 ? 18 : 24;
+  const h = variant === 1 ? 19 : 26;
   const wallKind = variant === 1 ? 'brick' : 'concrete';
   // Floor slabs make the building read as a solid voxel structure.
   for (let y = 0; y <= h; y++) {
@@ -847,28 +850,27 @@ function makeCar(x, z) {
 
 function makeGround() {
   const blocks = [];
-  for (let x = -22; x <= 22; x++) {
-    for (let z = -22; z <= 22; z++) {
+  for (let x = -20; x <= 20; x++) {
+    for (let z = -20; z <= 20; z++) {
       addVoxel(blocks, x, 0, z, (x + z) % 9 === 0 ? 'rock' : 'earth');
       addVoxel(blocks, x, -1, z, 'earth');
-      addVoxel(blocks, x, -2, z, 'earth');
     }
   }
   return new VoxelBody({ name: 'terrain', origin: new THREE.Vector3(0, -0.5, 0), step: 1, blocks, structural: false, terrain: true });
 }
 
 let terrain = makeGround();
-makeBuilding([-15, -18], 0);
-makeBuilding([15, -18], 1);
-makeBuilding([0, -21], 0);
-makeBuilding([-13, 7], 1);
-makeBuilding([12, 8], 0);
-makeBuilding([-24, -34], 1);
-makeBuilding([24, -34], 0);
+makeBuilding([-14, -17], 0);
+makeBuilding([11, -16], 1);
+makeBuilding([0, -24], 0);
+makeBuilding([-15, 8], 1);
+makeBuilding([15, 9], 0);
 makeCar(-2, -5);
 makeCar(5, 2);
 for (const [x, z, s] of [
-  [-17,-8,1.0],[-16,1,1.05],[-7,12,.95],[2,13,1.1],[16,-6,.95],[18,14,1.15],[-3,-17,.9],[6,-10,.9],[-19,14,1.0],[19,-17,1.05],[-21,-13,1.3],[22,-10,1.25]
+  [-19,-8,1.05],[-18,2,1.1],[-8,14,.95],[3,15,1.08],
+  [18,-5,1.0],[19,14,1.15],[-4,-27,.92],[7,-29,.95],
+  [-20,13,1.02],[20,-25,1.05]
 ]) makeTree(x, z, s);
 
 // Road markings and a few non-destructible visual details.
@@ -987,6 +989,36 @@ torso.position.y=1.28; characterRoot.add(torso);
 const waistBelt = new THREE.Mesh(new THREE.TorusGeometry(.35,.035,8,32),materials.cloakTrim);
 waistBelt.rotation.x=Math.PI/2; waistBelt.position.y=.72; characterRoot.add(waistBelt);
 
+// Three separate flexible coat tails make the character silhouette move like an anime fighter.
+const coatTailPanels=[];
+for(let i=0;i<3;i++){
+  const side=i-1;
+  const geometry=new THREE.PlaneGeometry(i===1?.42:.34,.96,6,12);
+  const position=geometry.attributes.position;
+  const base=position.array.slice();
+  for(let v=0;v<position.count;v++){
+    const row=(base[v*3+1]+.48)/.96;
+    const taper=THREE.MathUtils.clamp((.55-row)*.5,0,.32);
+    position.array[v*3]*=1-taper;
+    position.array[v*3+2]=0;
+  }
+  position.needsUpdate=true;
+  geometry.computeVertexNormals();
+  const panel=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({
+    color:i===1?0x0b0e18:0x151321,roughness:.78,metalness:.06,
+    side:THREE.DoubleSide
+  }));
+  panel.position.set(side*.14,.55,.39+Math.abs(side)*.015);
+  panel.rotation.y=side*.09;
+  panel.castShadow=true;panel.frustumCulled=false;
+  characterRoot.add(panel);
+  const trim=new THREE.Mesh(new THREE.BoxGeometry(i===1?.43:.35,.025,.018),
+    new THREE.MeshBasicMaterial({color:0x8c4ac9,transparent:true,opacity:.85}));
+  trim.position.set(side*.14,.085,.405+Math.abs(side)*.015);
+  characterRoot.add(trim);
+  coatTailPanels.push({geometry,base,side,index:i});
+}
+
 const headGroup=new THREE.Group();headGroup.position.y=1.94;characterRoot.add(headGroup);
 const neck=new THREE.Mesh(new THREE.CylinderGeometry(.10,.12,.19,10),materials.skin);neck.position.y=-.12;headGroup.add(neck);
 const face=new THREE.Mesh(new THREE.SphereGeometry(.235,20,16),materials.skin);face.scale.set(.9,1.08,.86);headGroup.add(face);
@@ -1052,6 +1084,9 @@ addCloakEnergy([[-.48,1.55,.04],[-.34,1.34,.32],[-.47,.9,.42],[-.38,.42,.49],[-.
 addCloakEnergy([[.48,1.55,.04],[.34,1.34,.32],[.47,.9,.42],[.38,.42,.49],[.24,.15,.43]]);
 addCloakEnergy([[-.52,1.58,.08],[-.28,1.72,.27],[0,1.58,.39],[.28,1.72,.27],[.52,1.58,.08]],.03);
 const cloakAura=new THREE.PointLight(0x9a42ff,2.4,4,2);cloakAura.position.set(0,1.2,.3);characterRoot.add(cloakAura);
+let castAnimationTimer=0;
+let castAnimationAbility=0;
+let dodgeAnimationTimer=0;
 
 const gun = new THREE.Group();
 gun.position.set(0.42, 1.38, -0.46);
@@ -1211,15 +1246,29 @@ function orbitCameraBy(dx, dy, sensitivityX = 0.0031, sensitivityY = 0.0027) {
   updateCamera();
 }
 
-function updateCamera() {
-  // Orbit the camera around the player independently of the player's facing.
-  const target = player.position.clone().add(new THREE.Vector3(0, 1.38, 0));
+function updateCamera(snap = false) {
+  // Shoulder camera orbits through 360 degrees, independently of character facing.
+  const target = player.position.clone().add(new THREE.Vector3(0, 1.58, 0));
   const horizontal = Math.cos(pitch) * cameraDistance;
-  camera.position.set(
-    target.x - Math.sin(yaw) * horizontal,
-    target.y + Math.sin(pitch) * cameraDistance,
-    target.z + Math.cos(yaw) * horizontal,
+  const right = new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw));
+  cameraAim.copy(target).addScaledVector(right, .34);
+  cameraFollow.set(
+    target.x - Math.sin(yaw) * horizontal + right.x * .58,
+    target.y + Math.sin(pitch) * cameraDistance + .16,
+    target.z + Math.cos(yaw) * horizontal + right.z * .58
   );
+  const cameraRayDirection=cameraFollow.clone().sub(cameraAim);
+  const desiredCameraDistance=cameraRayDirection.length();
+  cameraRayDirection.normalize();
+  cameraCollisionRay.set(cameraAim,cameraRayDirection);
+  cameraCollisionRay.near=.18;
+  cameraCollisionRay.far=desiredCameraDistance;
+  const cameraBlockers=cameraCollisionRay.intersectObjects(destructibleMeshes,false);
+  if(cameraBlockers.length && cameraBlockers[0].distance<desiredCameraDistance-.25){
+    cameraFollow.copy(cameraAim).addScaledVector(cameraRayDirection,Math.max(2.3,cameraBlockers[0].distance-.42));
+  }
+  if(snap || camera.position.lengthSq() < .001) camera.position.copy(cameraFollow);
+  else camera.position.lerp(cameraFollow, .18);
   if(cameraShakeTime>0){
     const t=performance.now()*.045;
     const shake=cameraShakePower*Math.min(1,cameraShakeTime/.28);
@@ -1227,7 +1276,7 @@ function updateCamera() {
     camera.position.y+=Math.cos(t*2.3)*shake*.52;
     camera.position.z+=Math.sin(t*1.3)*shake*.38;
   }
-  camera.lookAt(target);
+  camera.lookAt(cameraAim);
 }
 updateCamera();
 
@@ -1416,6 +1465,8 @@ function castAbility(index = activeAbility) {
   abilityCooldownUntil[index]=now+ability.cooldown;
   selectAbility(index,false);
   player.rotation.y=-yaw;
+  castAnimationTimer=.62;
+  castAnimationAbility=index;
 
   if(index===2){
     barrierTimer=7;
@@ -1438,7 +1489,7 @@ function castAbility(index = activeAbility) {
     .add(new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw)).multiplyScalar(.82));
 
   createAbilityProjectile(launch,target,index,()=>{
-    const radius=index===1?5.2:(index===3?6.1:ability.radius);
+    const radius=index===1?5.2:(index===3?7.4:ability.radius);
     const force=index===3?ability.force*1.22:ability.force;
     const firstNewDebris=debris.length;
     if(index===1){
@@ -1451,7 +1502,16 @@ function castAbility(index = activeAbility) {
         }
       }
     }
-    const removed=body?body.damage(target,radius,force,ability.maxCells):0;
+    let removed=body?body.damage(target,radius,force,ability.maxCells):0;
+    if(index===3){
+      const splashRadius=radius*.76;
+      const splashForce=force*.68;
+      const splashLimit=isTouchDevice?190:280;
+      for(const other of bodies){
+        if(other===body)continue;
+        removed+=other.damage(target,splashRadius,splashForce,splashLimit);
+      }
+    }
     if(index===1){
       for(let i=firstNewDebris;i<debris.length;i++){
         const fragment=debris[i],pull=target.clone().sub(fragment.mesh.position),distance=pull.length();
@@ -1546,15 +1606,17 @@ function resetWorld() {
   }
   debris = []; particles = []; abilityEffects = []; destroyedTotal = 0; barrierTimer = 0; barrierFx.visible = false; abilityCooldownUntil = [0, 0, 0, 0];
   terrain = makeGround();
-  makeBuilding([-10, -12], 0);
-  makeBuilding([8, -15], 1);
-  makeBuilding([-13, 7], 1);
-  makeBuilding([12, 8], 0);
+  makeBuilding([-14, -17], 0);
+  makeBuilding([11, -16], 1);
+  makeBuilding([0, -24], 0);
+  makeBuilding([-15, 8], 1);
+  makeBuilding([15, 9], 0);
   makeCar(-2, -5); makeCar(5, 2);
-  for (const [x, z, s] of [[-17,-8,1],[-16,1,1.05],[-7,12,.95],[2,13,1.1],[16,-6,.95],[18,14,1.15],[-3,-17,.9],[6,-10,.9],[-19,14,1],[19,-17,1.05]]) makeTree(x,z,s);
+  for (const [x, z, s] of [[-19,-8,1.05],[-18,2,1.1],[-8,14,.95],[3,15,1.08],[18,-5,1],[19,14,1.15],[-4,-27,.92],[7,-29,.95],[-20,13,1.02],[20,-25,1.05]]) makeTree(x,z,s);
   destroyedCountEl.textContent = '0000';
   player.position.set(0, 0.02, 6);
   playerState.velocityY = 0; playerState.grounded = true;
+  updateCamera(true);
   rebuildDestructibleMeshes();
   showToast('WORLD RESTORED');
 }
@@ -1597,7 +1659,7 @@ for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) ca
 canvas.addEventListener('wheel', (event) => {
   if (!playing) return;
   event.preventDefault();
-  cameraDistance = THREE.MathUtils.clamp(cameraDistance + event.deltaY * 0.006, 3.8, 11.5);
+  cameraDistance = THREE.MathUtils.clamp(cameraDistance + event.deltaY * 0.006, 3.2, 12.5);
   updateCamera();
 }, { passive: false });
 document.addEventListener('mousedown', (event) => {
@@ -1639,8 +1701,8 @@ function updatePlayer(dt, elapsed) {
   const speed = playerState.speed * (sprinting ? playerState.sprint : 1);
   player.position.x += move.x * speed * dt;
   player.position.z += move.z * speed * dt;
-  player.position.x = THREE.MathUtils.clamp(player.position.x, -21, 21);
-  player.position.z = THREE.MathUtils.clamp(player.position.z, -21, 21);
+  player.position.x = THREE.MathUtils.clamp(player.position.x, -18.5, 18.5);
+  player.position.z = THREE.MathUtils.clamp(player.position.z, -18.5, 18.5);
   playerState.velocityY -= 18 * dt;
   player.position.y += playerState.velocityY * dt;
   const floor = groundHeightAt(player.position.x, player.position.z);
@@ -1651,12 +1713,35 @@ function updatePlayer(dt, elapsed) {
   } else playerState.grounded = false;
   if (moving) player.rotation.y = Math.atan2(move.x, move.z) + Math.PI;
   // Stationary characters retain their last facing direction while the camera orbits independently.
-  const swing = moving ? Math.sin(elapsed * (sprinting ? 13 : 9)) * 0.55 : 0;
+  const swing = moving ? Math.sin(elapsed * (sprinting ? 13 : 9)) * 0.62 : 0;
+  const castProgress=castAnimationTimer>0?1-castAnimationTimer/.62:0;
+  const castPulse=castAnimationTimer>0?Math.sin(castProgress*Math.PI):0;
+  const idleBreath=Math.sin(elapsed*2.1)*.018;
+  characterRoot.position.y=idleBreath+(moving?Math.abs(Math.sin(elapsed*(sprinting?13:9)))*.045:0);
+  characterRoot.rotation.z=moving?Math.sin(elapsed*(sprinting?13:9))*.035:Math.sin(elapsed*.8)*.008;
   legPivots[0].rotation.x = swing;
   legPivots[1].rotation.x = -swing;
-  armPivots[0].rotation.x = -0.12 - swing * 0.45;
-  armPivots[1].rotation.x = 1.05 + swing * 0.45;
-  armPivots[1].rotation.z = -.12;
+  armPivots[0].rotation.x = -.12 - swing*.45 - castPulse*.18;
+  armPivots[0].rotation.z = .10 + castPulse*.12;
+  armPivots[1].rotation.x = 1.05 + swing*.45 + castPulse*.58;
+  armPivots[1].rotation.z = -.12 - castPulse*.25;
+  armPivots[1].rotation.y = -.08 + Math.sin(elapsed*1.1)*.025;
+  headGroup.rotation.y=Math.sin(elapsed*.72)*.025;
+  headGroup.rotation.x=Math.sin(elapsed*1.7)*.012;
+  for(const tail of coatTailPanels){
+    const attr=tail.geometry.attributes.position;
+    for(let v=0;v<attr.count;v++){
+      const y=tail.base[v*3+1],x=tail.base[v*3];
+      const lower=THREE.MathUtils.clamp((.30-y)/.78,0,1);
+      const wave=Math.sin(elapsed*5.2+y*5.6+tail.side*1.15)*.085*lower;
+      attr.array[v*3]=x+Math.sin(elapsed*2.6+tail.index)*.018*lower;
+      attr.array[v*3+2]=wave+(moving?Math.sin(elapsed*9+y*4)*.045*lower:0);
+    }
+    attr.needsUpdate=true;
+    tail.geometry.computeVertexNormals();
+  }
+  if(castAnimationTimer>0)castAnimationTimer=Math.max(0,castAnimationTimer-dt);
+  if(dodgeAnimationTimer>0)dodgeAnimationTimer=Math.max(0,dodgeAnimationTimer-dt);
   for(let i=0;i<cloakEnergy.length;i++){
     cloakEnergy[i].material.opacity=.48+.34*(.5+.5*Math.sin(elapsed*3.2+i*.9));
   }
@@ -1771,7 +1856,7 @@ document.querySelector('#resume-button').addEventListener('click', () => {
   else canvas.requestPointerLock?.();
 });
 document.querySelector('#reset-button').addEventListener('click', () => {
-  resetWorld(); playing = true; pauseScreen.classList.remove('visible'); hud.classList.remove('hidden');
+  playing = true; pauseScreen.classList.remove('visible'); hud.classList.remove('hidden');
   if (isTouchDevice) { touchInputEnabled = true; mobileControls.classList.add('active'); }
   else canvas.requestPointerLock?.();
 });
