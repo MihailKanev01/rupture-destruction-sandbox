@@ -1,6 +1,10 @@
 # RUPTURE — Anime Destruction Sandbox
 
-A browser-based third-person 3D destruction game built with Three.js. The playable build and controls are documented here; the game source is tracked in this repository.
+A browser-based third-person 3D destruction game built with Three.js. This repository is the source of the Vercel-hosted game.
+
+## Play online
+
+The production game is deployed from the `main` branch through Vercel.
 
 ## Run locally
 
@@ -16,6 +20,12 @@ python -m http.server 8000
 - Q/E/R/F: select Rasengan, Void Pull, Infinity and Hollow Red.
 - Hold the primary attack control to cast the selected ability.
 
+## Source layout
+
+- `index.html`: small browser loader for the packed source.
+- `src/game-gzip-*.b64`: the complete original Three.js game source, gzip-compressed and base64-split for safe storage.
+- `SOURCE.md`: commands to reconstruct the complete original HTML source as `game-original.html`.
+
 ## Deployment
 
-Vercel serves the static game from the repository root. Pushes to `main` should trigger production deployments after the Vercel Git connection is established.
+Vercel is connected to this repository's `main` branch. Every push to `main` can trigger a production deployment.
