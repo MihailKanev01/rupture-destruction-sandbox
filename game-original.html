@@ -276,11 +276,11 @@ h2 { margin-top: 24px; font-size: clamp(68px, 8vw, 100px); }
 .control-line{display:flex;align-items:center;gap:5px;color:#edf2f8;font:500 10px 'DM Mono',monospace}
 .control-line span{margin-left:9px;color:#c4ccda;letter-spacing:1px;font-size:9px}
 .control-line kbd{padding:3px 6px;min-width:22px;text-align:center;border:1px solid rgba(225,237,255,.52);border-radius:4px;background:rgba(0,0,0,.38);color:#fff;font:600 9px 'DM Mono',monospace}
-.ultimate-dock{bottom:22px;gap:12px;display:flex;align-items:flex-end}
-.ultimate-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:78px;color:#fff;text-align:center}
-.ultimate-item canvas{width:74px;height:74px;display:block;border-radius:50%;border:2px solid rgba(214,231,255,.42);background:rgba(5,12,25,.45);box-shadow:0 0 18px rgba(59,154,255,.18)}
+.ultimate-dock{bottom:22px;gap:8px;display:flex;align-items:flex-end}
+.ultimate-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;color:#fff;text-align:center}
+.ultimate-item canvas{width:58px;height:58px;display:block;border-radius:50%;border:2px solid rgba(214,231,255,.42);background:rgba(5,12,25,.45);box-shadow:0 0 18px rgba(59,154,255,.18)}
 .ultimate-item.active canvas{border-color:#54dfff;box-shadow:0 0 22px rgba(52,190,255,.64)}
-.ultimate-item kbd{position:absolute;top:-9px;left:24px;padding:3px 8px;background:rgba(3,9,18,.9);border:1px solid rgba(220,235,255,.65);border-radius:5px;color:#fff;font:700 11px 'DM Mono',monospace}
+.ultimate-item kbd{position:absolute;top:-9px;left:17px;padding:3px 8px;background:rgba(3,9,18,.9);border:1px solid rgba(220,235,255,.65);border-radius:5px;color:#fff;font:700 11px 'DM Mono',monospace}
 .ultimate-item small{font:600 8px 'DM Mono',monospace;letter-spacing:.7px;text-shadow:0 1px 5px #000}
 .hud-bottom-right{right:25px;bottom:24px;display:flex;align-items:flex-end;gap:10px}
 .action-orb{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff}
@@ -553,7 +553,7 @@ let lastOrbitPoint = null;
 let aimOffsetPx = 34;
 let yaw = 0;
 let pitch = 0.12;
-let cameraDistance = 6.8;
+let cameraDistance = 6.2;
 const cameraCollisionRay = new THREE.Raycaster();
 const cameraFollow = new THREE.Vector3();
 const cameraAim = new THREE.Vector3();
@@ -971,6 +971,7 @@ const player = new THREE.Group();
 player.position.set(0, 0.02, 6);
 scene.add(player);
 const characterRoot = new THREE.Group();
+characterRoot.scale.setScalar(1.18);
 player.add(characterRoot);
 const coatBody = new THREE.Mesh(new THREE.CylinderGeometry(.31,.58,1.22,12,1,false),materials.cloak);
 coatBody.position.y=1.04; coatBody.castShadow=true; characterRoot.add(coatBody);
@@ -1723,8 +1724,8 @@ function updatePlayer(dt, elapsed) {
   legPivots[1].rotation.x = -swing;
   armPivots[0].rotation.x = -.12 - swing*.45 - castPulse*.18;
   armPivots[0].rotation.z = .10 + castPulse*.12;
-  armPivots[1].rotation.x = 1.05 + swing*.45 + castPulse*.58;
-  armPivots[1].rotation.z = -.12 - castPulse*.25;
+  armPivots[1].rotation.x = 1.43 + swing*.18 + castPulse*.24;
+  armPivots[1].rotation.z = -.28 - castPulse*.18;
   armPivots[1].rotation.y = -.08 + Math.sin(elapsed*1.1)*.025;
   headGroup.rotation.y=Math.sin(elapsed*.72)*.025;
   headGroup.rotation.x=Math.sin(elapsed*1.7)*.012;
