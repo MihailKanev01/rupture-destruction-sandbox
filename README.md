@@ -1,4 +1,4 @@
-# RUPTURE — Awakened District (v0.7.0)
+# RUPTURE — Awakened District (v0.8.1)
 
 A browser-based third-person 3D destruction sandbox built with Three.js.
 
@@ -6,25 +6,31 @@ A browser-based third-person 3D destruction sandbox built with Three.js.
 
 Production: https://rupture-destruction-sandbox-live.vercel.app/
 
-## v0.7.0 — expanded city and detailed character
+## v0.8.1 — dual Rasengan techniques
 
-- Expands the playable destructible terrain to a 100 × 100 metre district, with movement bounds extended to the new perimeter.
-- Builds 16 destructible buildings in four architectural styles: glass/concrete high-rises, brick apartments, industrial blocks and narrow towers.
-- Adds facade ribs, floor bands, inset balconies, railings, lit window materials, external AC units, service conduits, roof parapets and ventilation housings.
-- Adds a three-axis arterial street grid, sidewalks, road dashes, crosswalks, 48 instanced street lights, wet-road reflections, more sakura trees and eight cars aligned to the roads.
-- Extends the skyline around the full city horizon and increases visible draw distance.
-- Adds a more detailed sorcerer model: fabric texture, layered chest and shoulder armour, lapels, belt hardware, harness straps, back emblem, pouches, articulated guards, knee pads, detailed boots, facial contours, side locks and layered silver hair.
-- Adds world/local transforms for rotated voxel objects so the cars remain correctly destructible.
-- Optimises terrain cells to two-metre voxels (the full map remains the same size), scales down ground debris and removes unnecessary terrain shadow casting for better GPU performance.
-- Keeps the four anime-inspired abilities, mobile/desktop controls, camera orbit and collision-aware follow camera.
+The Rasengan ability now has two selectable styles in the HUD:
+
+- **THROW / RASENSHURIKEN** — forms a spinning blue Rasengan in the character's palm, grows into a four-bladed shuriken, then launches along the aim direction. Swept collision detects what it hits; impact damages and breaks nearby voxel geometry.
+- **DASH / CHARGE IMPACT** — forms the Rasengan in the palm, scans a forward cone for the nearest destructible obstacle, then propels the character into it. Capsule-style obstacle checks stop the movement at intact geometry; impact damages the targeted structure and nearby terrain.
+
+The HUD shows the two modes whenever Rasengan is selected. Both desktop and mobile have direct mode buttons.
 
 ## Controls
 
 - WASD: move; mouse: look/orbit and aim; mouse wheel: zoom.
 - Space: jump; Shift: sprint.
 - Q/E/R/F: select Rasengan, Void Pull, Infinity Guard and Hollow Red.
-- Right click / mobile CAST: use the selected ability.
+- V: choose Rasenshuriken THROW mode.
+- B: choose Rasengan DASH mode.
+- C / desktop CAST button / mobile CAST button: activate the selected ability.
 - Mobile left joystick: move; right touch area: orbit/aim.
+
+## Earlier v0.8.0 world and character work
+
+- 200 × 200 metre destructible city district with expanded buildings and streets.
+- Detailed procedural sorcerer model with layered armour, coat texture, straps, back emblem, face and hair details.
+- Voxel collision for player movement and destructible objects.
+- Four anime-inspired abilities and responsive HUD.
 
 ## Run locally
 
