@@ -1,4 +1,4 @@
-# RUPTURE — Awakened District (v0.6.3)
+# RUPTURE — Awakened District (v0.7.0)
 
 A browser-based third-person 3D destruction sandbox built with Three.js.
 
@@ -6,22 +6,24 @@ A browser-based third-person 3D destruction sandbox built with Three.js.
 
 Production: https://rupture-destruction-sandbox-live.vercel.app/
 
-## v0.6.3 casting pose pass
+## v0.7.0 — expanded city and detailed character
 
-- Larger silver-haired sorcerer with a more readable right-hand casting pose and purple energy piping.
-- The selected ability projectile now launches from the character's actual hand position.
-- Closer over-the-shoulder camera with free 360° orbit, zoom, smooth follow and collision against nearby destructible geometry.
-- Compact bottom ability dock to keep the four skills separate from CAST/DASH controls.
-- Hollow Red area shockwave damages nearby buildings, vehicles, trees and terrain.
-- Five taller destructible city buildings, voxel terrain, sakura trees, wet-street lighting and a neon city skyline.
-- Cinematic hero panel, HP/EP, compass, score, objectives and mobile/desktop controls.
+- Expands the playable destructible terrain to a 100 × 100 metre district, with movement bounds extended to the new perimeter.
+- Builds 16 destructible buildings in four architectural styles: glass/concrete high-rises, brick apartments, industrial blocks and narrow towers.
+- Adds facade ribs, floor bands, inset balconies, railings, lit window materials, external AC units, service conduits, roof parapets and ventilation housings.
+- Adds a three-axis arterial street grid, sidewalks, road dashes, crosswalks, 48 instanced street lights, wet-road reflections, more sakura trees and eight cars aligned to the roads.
+- Extends the skyline around the full city horizon and increases visible draw distance.
+- Adds a more detailed sorcerer model: fabric texture, layered chest and shoulder armour, lapels, belt hardware, harness straps, back emblem, pouches, articulated guards, knee pads, detailed boots, facial contours, side locks and layered silver hair.
+- Adds world/local transforms for rotated voxel objects so the cars remain correctly destructible.
+- Optimises terrain cells to two-metre voxels (the full map remains the same size), scales down ground debris and removes unnecessary terrain shadow casting for better GPU performance.
+- Keeps the four anime-inspired abilities, mobile/desktop controls, camera orbit and collision-aware follow camera.
 
 ## Controls
 
 - WASD: move; mouse: look/orbit and aim; mouse wheel: zoom.
 - Space: jump; Shift: sprint.
 - Q/E/R/F: select Rasengan, Void Pull, Infinity Guard and Hollow Red.
-- Left click / mobile CAST: use the selected ability.
+- Right click / mobile CAST: use the selected ability.
 - Mobile left joystick: move; right touch area: orbit/aim.
 
 ## Run locally
