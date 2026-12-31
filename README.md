@@ -1,4 +1,4 @@
-# RUPTURE — Awakened District (v0.6.2)
+# RUPTURE — Awakened District (v0.6.3)
 
 A browser-based third-person 3D destruction sandbox built with Three.js.
 
@@ -6,12 +6,12 @@ A browser-based third-person 3D destruction sandbox built with Three.js.
 
 Production: https://rupture-destruction-sandbox-live.vercel.app/
 
-## v0.6.2 visual pass
+## v0.6.3 casting pose pass
 
-- Larger over-the-shoulder anime sorcerer with a more extended casting arm.
-- Coat-tail motion, idle breathing, head movement and cast animation.
-- Closer third-person camera with free 360° orbit, zoom, smooth follow and collision against nearby destructible geometry.
-- Compact bottom ability dock to keep Rasengan, Void Pull, Infinity and Hollow Red separate from CAST/DASH controls.
+- Larger silver-haired sorcerer with a more readable right-hand casting pose and purple energy piping.
+- The selected ability projectile now launches from the character's actual hand position.
+- Closer over-the-shoulder camera with free 360° orbit, zoom, smooth follow and collision against nearby destructible geometry.
+- Compact bottom ability dock to keep the four skills separate from CAST/DASH controls.
 - Hollow Red area shockwave damages nearby buildings, vehicles, trees and terrain.
 - Five taller destructible city buildings, voxel terrain, sakura trees, wet-street lighting and a neon city skyline.
 - Cinematic hero panel, HP/EP, compass, score, objectives and mobile/desktop controls.
