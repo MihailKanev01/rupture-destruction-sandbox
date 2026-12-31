@@ -396,7 +396,7 @@ h2 { margin-top: 24px; font-size: clamp(68px, 8vw, 100px); }
     <section id="start-screen" class="screen visible">
       <div class="screen-noise"></div>
       <div class="start-content">
-        <div class="eyebrow"><span></span> AWAKENED DISTRICT / BUILD 0.6.1</div>
+        <div class="eyebrow"><span></span> AWAKENED DISTRICT / BUILD 0.6.3</div>
         <h1>BREAK<br/><em>EVERYTHING.</em></h1>
         <p class="intro">A third-person destruction sandbox.<br/>Four anime-inspired powers. One world built to break.</p>
         <button id="start-button" class="primary-button">ENTER AWAKENED DISTRICT <span>↗</span></button>
@@ -1051,16 +1051,27 @@ emblem.position.set(0,1.12,.365);characterRoot.add(emblem);
 
 const armPivots=[];
 for(const side of [-1,1]){
-  const pivot=new THREE.Group();pivot.position.set(side*.39,1.49,-.015);characterRoot.add(pivot);
-  const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.55,4,10),materials.cloak);
+  const pivot=new THREE.Group();pivot.position.set(side===1?.52:-.39,1.49,-.015);characterRoot.add(pivot);
+  const sleeveMaterial=side===1?materials.cloakTrim:materials.cloak;
+  const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.155,.57,4,10),sleeveMaterial);
   sleeve.position.y=-.27;sleeve.rotation.z=side*-.13;sleeve.castShadow=true;pivot.add(sleeve);
-  const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.13,10),materials.cloakTrim);
-  cuff.position.y=-.56;pivot.add(cuff);
-  const palm=new THREE.Mesh(new THREE.SphereGeometry(.115,12,10),materials.skin);
-  palm.position.set(0,-.66,-.02);palm.scale.set(.82,.72,1.15);pivot.add(palm);
-  for(let f=0;f<4;f++){
-    const finger=new THREE.Mesh(new THREE.CapsuleGeometry(.027,.11,3,6),materials.skin);
-    finger.position.set((f-1.5)*.048,-.765,-.08);finger.rotation.x=.22;pivot.add(finger);
+  const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.14,10),materials.cloakTrim);
+  cuff.position.y=-.57;pivot.add(cuff);
+  if(side===1){
+    const armCurve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(.13,.02,.02),new THREE.Vector3(.16,-.16,.025),
+      new THREE.Vector3(.17,-.34,.04),new THREE.Vector3(.14,-.52,.045)
+    ]);
+    const armRune=new THREE.Mesh(new THREE.TubeGeometry(armCurve,28,.022,6,false),
+      new THREE.MeshBasicMaterial({color:0xb76aff,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));
+    pivot.add(armRune);
+    const handGlow=new THREE.PointLight(0x9d40ff,1.6,1.5,2);handGlow.position.set(.03,-.66,-.12);pivot.add(handGlow);
+  }
+  const palm=new THREE.Mesh(new THREE.SphereGeometry(.13,14,12),materials.skin);
+  palm.position.set(0,-.67,-.045);palm.scale.set(.9,.76,1.2);pivot.add(palm);
+  for(let f=0;f<5;f++){
+    const finger=new THREE.Mesh(new THREE.CapsuleGeometry(.026,.12,3,6),materials.skin);
+    finger.position.set((f-2)*.044,-.77,-.085);finger.rotation.x=.28;pivot.add(finger);
   }
   armPivots.push(pivot);
 }
@@ -1486,8 +1497,8 @@ function castAbility(index = activeAbility) {
 
   const {point,body}=getAimTarget();
   const target=point.clone();
-  const launch=player.position.clone().add(new THREE.Vector3(0,1.48,0))
-    .add(new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw)).multiplyScalar(.82));
+  const launch=armPivots[1].localToWorld(new THREE.Vector3(0,-.67,-.045));
+  launch.add(new THREE.Vector3(0,.035,0));
 
   createAbilityProjectile(launch,target,index,()=>{
     const radius=index===1?5.2:(index===3?7.4:ability.radius);
@@ -1724,9 +1735,9 @@ function updatePlayer(dt, elapsed) {
   legPivots[1].rotation.x = -swing;
   armPivots[0].rotation.x = -.12 - swing*.45 - castPulse*.18;
   armPivots[0].rotation.z = .10 + castPulse*.12;
-  armPivots[1].rotation.x = 1.43 + swing*.18 + castPulse*.24;
-  armPivots[1].rotation.z = -.28 - castPulse*.18;
-  armPivots[1].rotation.y = -.08 + Math.sin(elapsed*1.1)*.025;
+  armPivots[1].rotation.x = 1.32 + swing*.14 + castPulse*.22;
+  armPivots[1].rotation.z = .48 + castPulse*.16;
+  armPivots[1].rotation.y = -.18 + Math.sin(elapsed*1.1)*.025;
   headGroup.rotation.y=Math.sin(elapsed*.72)*.025;
   headGroup.rotation.x=Math.sin(elapsed*1.7)*.012;
   for(const tail of coatTailPanels){
