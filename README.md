@@ -4,7 +4,7 @@ A browser-based third-person 3D destruction game built with Three.js. This repos
 
 ## Play online
 
-The production game is deployed from the `main` branch through Vercel.
+The production game is deployed from the `main` branch through Vercel. The active Vercel project is `rupture-destruction-sandbox-live`: https://rupture-destruction-sandbox-live.vercel.app/.
 
 ## Run locally
 
