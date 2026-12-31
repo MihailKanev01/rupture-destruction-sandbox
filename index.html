@@ -34,7 +34,7 @@
           if(!response.ok)throw new Error('Game source part '+name+' failed to load (HTTP '+response.status+').');
           return response.text();
         }));
-        const binary=atob(responses.join('').replace(/\\s/g,''));
+        const binary=atob(responses.join(''));
         const compressed=new Uint8Array(binary.length);
         for(let i=0;i<binary.length;i++)compressed[i]=binary.charCodeAt(i);
         if(!('DecompressionStream' in window))throw new Error('This browser needs an update to run the compressed game build.');
