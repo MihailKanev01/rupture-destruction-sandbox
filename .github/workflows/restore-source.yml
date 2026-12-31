@@ -31,10 +31,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- game-original.html; then
+          git add game-original.html
+          if git diff --cached --quiet -- game-original.html; then
             echo "Readable source is already up to date."
             exit 0
           fi
-          git add game-original.html
           git commit -m "Restore readable RUPTURE game source"
           git push
