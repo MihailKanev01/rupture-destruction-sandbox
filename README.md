@@ -1,31 +1,43 @@
-# RUPTURE — Anime Destruction Sandbox
+# RUPTURE — Awakened District (v0.6.1)
 
-A browser-based third-person 3D destruction game built with Three.js. This repository is the source of the Vercel-hosted game.
+A browser-based third-person 3D destruction sandbox built with Three.js.
 
 ## Play online
 
-The production game is deployed from the `main` branch through Vercel. The active Vercel project is `rupture-destruction-sandbox-live`: https://rupture-destruction-sandbox-live.vercel.app/.
+Production: https://rupture-destruction-sandbox-live.vercel.app/
+
+## v0.6.1 gameplay pass
+
+- Stylized silver-haired sorcerer with a dark coat, purple aura, animated coat tails and casting pose.
+- Over-the-shoulder third-person camera with free 360° orbit, zoom, smooth follow and collision against nearby destructible geometry.
+- Five taller destructible city buildings, voxel terrain, cars, sakura trees, wet-street lighting and a distant neon city skyline.
+- Four distinct techniques: Rasengan, Void Pull, Infinity Guard and Hollow Red. Hollow Red now has an area shockwave that damages nearby structures and terrain.
+- Cinematic HUD with hero portrait, HP/EP, compass, destruction score, objectives and ability selection.
+- Desktop and mobile touch controls.
+
+## Controls
+
+- WASD: move; mouse: look/orbit and aim; mouse wheel: zoom.
+- Space: jump; Shift: sprint.
+- Q/E/R/F: select Rasengan, Void Pull, Infinity Guard and Hollow Red.
+- Left click / mobile CAST: use the selected ability.
+- Mobile left joystick: move; right touch area: orbit/aim.
 
 ## Run locally
 
-Serve the repository root with any static HTTP server and open `http://localhost:8000`.
+Serve the repository root with a static HTTP server and open `http://localhost:8000`.
 
 ```bash
 python -m http.server 8000
 ```
 
-## Controls
-
-- WASD: move; mouse: orbit/look and aim; Space: jump; Shift: sprint.
-- Q/E/R/F: select Rasengan, Void Pull, Infinity and Hollow Red.
-- Hold the primary attack control to cast the selected ability.
-
 ## Source layout
 
-- `index.html`: small browser loader for the packed source.
-- `src/game-gzip-*.b64`: the complete original Three.js game source, gzip-compressed and base64-split for safe storage.
-- `SOURCE.md`: commands to reconstruct the complete original HTML source as `game-original.html`.
+- `index.html`: static entry loader.
+- `game-original.html`: complete readable Three.js game source, restored by GitHub Actions.
+- `src/game-gzip-*.b64`: three parts of the compressed complete game source.
+- `SOURCE.md`: source reconstruction instructions.
 
 ## Deployment
 
-Vercel is connected to this repository's `main` branch. Every push to `main` can trigger a production deployment.
+The Vercel project `rupture-destruction-sandbox-live` is connected to this repository's `main` branch. Merging to `main` triggers the production deployment.
