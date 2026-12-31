@@ -4,8 +4,6 @@ The playable Three.js source is stored as a gzip-compressed UTF-8 HTML document 
 
 ## Reconstruct the original HTML source
 
-Run these commands from the repository root:
-
 ```bash
 cat src/game-gzip-00.b64 src/game-gzip-01.b64 src/game-gzip-02.b64 > /tmp/rupture-source.b64
 base64 -d /tmp/rupture-source.b64 > /tmp/rupture-game.html.gz
@@ -16,6 +14,10 @@ The `.github/workflows/restore-source.yml` workflow performs this reconstruction
 
 ## Game modules
 
-The source includes the Three.js 100 × 100 metre city district, destructible four-style voxel buildings, arterial street grid, instanced lighting, surrounding skyline, detailed rig-driven sorcerer model, third-person controller, collision-aware orbit camera, abilities and responsive desktop/mobile HUD.
+The source includes the 200 × 200 metre destructible city district, four-style voxel buildings, collision-aware third-person controller, detailed procedural sorcerer model, mobile/desktop HUD, and abilities.
 
-Current release: **v0.7.0 — Expanded Awakened District**.
+Rasengan contains two gameplay modes:
+- Four-bladed Rasenshuriken throw with palm charging, scaling, forward projectile travel, swept collision and voxel impact damage.
+- Forward-cone target-seeking charge dash with obstacle collision and point-blank voxel impact damage.
+
+Current release: **v0.8.1 — Dual Rasengan**.
