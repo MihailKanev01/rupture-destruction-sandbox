@@ -1,0 +1,40 @@
+name: Restore readable RUPTURE source
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/game-gzip-*.b64'
+      - '.github/workflows/restore-source.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Reconstruct the original HTML source
+        run: |
+          cat src/game-gzip-00.b64 src/game-gzip-01.b64 src/game-gzip-02.b64 | base64 --decode | gzip --decompress --stdout > game-original.html
+          test -s game-original.html
+          grep -q 'game-canvas' game-original.html
+
+      - name: Commit readable source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- game-original.html; then
+            echo "Readable source is already up to date."
+            exit 0
+          fi
+          git add game-original.html
+          git commit -m "Restore readable RUPTURE game source"
+          git push
