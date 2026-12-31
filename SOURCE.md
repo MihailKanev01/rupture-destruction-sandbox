@@ -16,6 +16,6 @@ The `.github/workflows/restore-source.yml` workflow performs this reconstruction
 
 ## Game modules
 
-The source includes the Three.js city arena, voxel destruction system, third-person controller and camera, animated sorcerer character, ability VFX, and responsive desktop/mobile HUD.
+The source includes the Three.js city arena, voxel destruction system, third-person controller and collision-aware orbit camera, animated sorcerer character, ability VFX, and responsive desktop/mobile HUD.
 
-Current release: **v0.6.1 — Awakened District**.
+Current release: **v0.6.2 — Awakened District**.
